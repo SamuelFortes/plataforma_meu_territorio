@@ -17,6 +17,11 @@ class Usuario(Base):
     tentativas_login = Column(Integer, default=0, nullable=False)
     bloqueado_ate = Column(DateTime(timezone=True), nullable=True)
     active_ubs_id = Column(Integer, ForeignKey("ubs.id", ondelete="SET NULL"), nullable=True)
+    # LGPD: versão e data do último aceite dos Termos e da Política de Privacidade
+    termos_versao = Column(String(20), nullable=True)
+    termos_aceitos_em = Column(DateTime(timezone=True), nullable=True)
+    # LGPD: preenchido quando a conta é anonimizada a pedido do titular
+    excluido_em = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -62,3 +67,16 @@ class ProfessionalRequest(Base):
     submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewed_by_user_id = Column(Integer, ForeignKey("usuarios.id"), nullable=True)
+
+
+class Consentimento(Base):
+    """Histórico de aceites/revogações (prova do consentimento — LGPD art. 8º, §2º)."""
+    __tablename__ = "consentimentos"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False, index=True)
+    tipo = Column(String(20), nullable=False)  # TERMOS | PRIVACIDADE
+    versao = Column(String(20), nullable=False)
+    aceito = Column(Boolean, nullable=False, default=True)
+    ip_address = Column(String(45), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

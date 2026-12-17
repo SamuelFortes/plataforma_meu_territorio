@@ -39,7 +39,7 @@ const Login = ({ isDark, onToggleTheme }) => {
       const response = await axios.post('/api/auth/login', { email, senha: password });
       localStorage.setItem('token', response.data.access_token);
       localStorage.setItem('user', JSON.stringify(response.data.user));
-      navigate('/dashboard');
+      navigate(response.data.user?.termos_pendentes ? '/aceite-termos' : '/dashboard');
     } catch (err) {
       const st = err.response?.status;
       if (st === 401) {
@@ -181,6 +181,11 @@ const Login = ({ isDark, onToggleTheme }) => {
             <Link to="/register" className="font-semibold text-cyan-600 hover:text-cyan-700 dark:text-cyan-400">
               Cadastre-se aqui
             </Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-500">
+            <Link to="/termos" className="underline hover:text-slate-600">Termos de Uso</Link>
+            {' · '}
+            <Link to="/privacidade" className="underline hover:text-slate-600">Política de Privacidade</Link>
           </p>
         </div>
       </div>

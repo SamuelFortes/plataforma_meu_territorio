@@ -122,6 +122,7 @@ import traceback
 
 _routers_to_load = [
     ("app.api.routes.auth_routes", ["auth_router", "cargos_router"]),
+    ("app.api.routes.lgpd_routes", ["lgpd_router"]),
     ("app.api.routes.diagnostico_routes", ["diagnostico_router"]),
     ("app.api.routes.agendamento_routes", ["agendamento_router"]),
     ("app.api.routes.materiais_routes", ["materiais_router"]),

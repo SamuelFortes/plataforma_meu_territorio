@@ -22,6 +22,9 @@ import GerenciarCargos from './pages/GerenciarCargos';
 import GerenciarUbs from './pages/GerenciarUbs';
 import AdminPanel from './pages/AdminPanel';
 import AuthCallback from './pages/AuthCallback';
+import Termos from './pages/Termos';
+import Privacidade from './pages/Privacidade';
+import AceiteTermos from './pages/AceiteTermos';
 import NavBar from './components/NavBar';
 import BackBar from './components/ui/BackBar';
 import ChatbotSuporte from './components/ui/ChatbotSuporte';
@@ -37,6 +40,11 @@ const ProtectedRoute = ({ children, minRole, allowedCargos }) => {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  // LGPD: sem aceite da versão vigente dos termos, só a tela de aceite fica disponível
+  if (user.termos_pendentes) {
+    return <Navigate to="/aceite-termos" replace />;
   }
 
   if (minRole || allowedCargos) {
@@ -104,7 +112,7 @@ const UbsGate = ({ children }) => {
   return children;
 };
 
-const HIDE_NAV_PATHS = ['/login', '/register', '/auth/callback', '/esqueci-senha', '/nova-senha'];
+const HIDE_NAV_PATHS = ['/login', '/register', '/auth/callback', '/esqueci-senha', '/nova-senha', '/termos', '/privacidade', '/aceite-termos'];
 
 const ConditionalNavBar = (props) => {
   const { pathname } = useLocation();
@@ -133,6 +141,9 @@ function App() {
               <Route path="/esqueci-senha" element={<EsqueciSenha isDark={isDark} onToggleTheme={handleToggleTheme} />} />
               <Route path="/nova-senha" element={<NovaSenha isDark={isDark} onToggleTheme={handleToggleTheme} />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/termos" element={<Termos />} />
+              <Route path="/privacidade" element={<Privacidade />} />
+              <Route path="/aceite-termos" element={<AceiteTermos />} />
               
               <Route path="/dashboard" element={
                 <ProtectedRoute>

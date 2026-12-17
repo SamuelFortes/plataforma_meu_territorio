@@ -20,7 +20,7 @@ const AuthCallback = () => {
         const user = JSON.parse(userRaw);
         localStorage.setItem('token', token);
         localStorage.setItem('user', JSON.stringify(user));
-        navigate('/dashboard', { replace: true });
+        navigate(user.termos_pendentes ? '/aceite-termos' : '/dashboard', { replace: true });
       } catch {
         navigate('/login?error=dados_invalidos', { replace: true });
       }
