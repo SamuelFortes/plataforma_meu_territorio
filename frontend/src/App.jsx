@@ -24,6 +24,7 @@ import AdminPanel from './pages/AdminPanel';
 import AuthCallback from './pages/AuthCallback';
 import NavBar from './components/NavBar';
 import BackBar from './components/ui/BackBar';
+import ChatbotSuporte from './components/ui/ChatbotSuporte';
 import { NotificationsProvider } from './components/ui/Notifications';
 import { api } from './services/api';
 
@@ -258,6 +259,7 @@ function App() {
               } />
             </Routes>
           </main>
+          <ChatbotSuporte />
         </Router>
       </div>
     </NotificationsProvider>
