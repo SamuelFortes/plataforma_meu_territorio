@@ -48,6 +48,16 @@ Arquivos:
 Testado em 2026-12-18 com 19 perguntas de exemplo (todas com a resposta
 esperada) e com prints no Edge em tela de computador e de celular.
 
+## Como testar localmente
+
+O script `backend/scripts/creates/seed_local_teste.py` cria um banco SQLite
+local com uma UBS e um usuário de cada perfil (instruções e senha de teste no
+próprio arquivo). Ele se recusa a rodar fora de SQLite, para não tocar a
+produção. As migrações do Alembic não criam o banco do zero (a primeira já
+espera a tabela `ubs`), então o banco local é criado a partir dos models.
+
+Testado pelo Allyson no navegador em 2026-12-19 com backend e frontend locais.
+
 ## Pendências
 
 - As 3 sugestões são fixas por perfil. Para mostrar as dúvidas **realmente**
