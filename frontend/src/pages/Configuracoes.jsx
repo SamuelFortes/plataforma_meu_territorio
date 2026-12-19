@@ -3,6 +3,7 @@ import { EyeIcon, EyeSlashIcon, KeyIcon, UserCircleIcon } from '@heroicons/react
 import { useNotifications } from '../components/ui/Notifications';
 import { api } from '../services/api';
 import { validatePassword } from '../utils/validators';
+import { rotuloPerfil } from '../utils/perfis';
 
 const Configuracoes = () => {
   const { notify } = useNotifications();
@@ -54,7 +55,6 @@ const Configuracoes = () => {
     }
   };
 
-  const roleLabel = { USER: 'Usuário', PROFISSIONAL: 'Profissional', GESTOR: 'Gestor' };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 sm:px-6 lg:px-8 space-y-6">
@@ -83,7 +83,7 @@ const Configuracoes = () => {
           <div className="flex justify-between">
             <dt className="text-gray-500 dark:text-slate-400">Perfil</dt>
             <dd className="font-medium text-gray-900 dark:text-white">
-              {user?.cargo || roleLabel[user?.role] || user?.role}
+              {rotuloPerfil(user)}
             </dd>
           </div>
         </dl>

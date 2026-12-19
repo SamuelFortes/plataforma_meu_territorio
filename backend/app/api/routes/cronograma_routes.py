@@ -9,16 +9,15 @@ from app.models.cronograma_models import CronogramaEvent, CronogramaTipo, Recurr
 from app.models.diagnostico_models import UBS
 from app.models.auth_models import Usuario
 from app.schemas.cronograma_schemas import CronogramaCreate, CronogramaUpdate, CronogramaOut
+from app.utils.perfis import PROFISSIONAL, tem_nivel
 from app.utils.deps import get_current_active_user
 
 cronograma_router = APIRouter(prefix="/cronograma", tags=["cronograma"])
 
-EDIT_ROLES = {"GESTOR", "PROFISSIONAL", "ADMIN"}
 
 
 def _ensure_role(current_user: Usuario) -> None:
-    role = (current_user.role or "USER").upper()
-    if role not in EDIT_ROLES:
+    if not tem_nivel(current_user, PROFISSIONAL):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito")
 
 

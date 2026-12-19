@@ -27,6 +27,7 @@ import { api } from '../services/api';
 import { ubsService } from '../services/ubsService';
 import { useNotifications } from '../components/ui/Notifications';
 import HistoricoProblemas from '../components/problemas/HistoricoProblemas';
+import { PROFISSIONAL, temNivel } from '../utils/perfis';
 
 /* ─── constantes ─── */
 const GUT_OPTIONS = [1, 2, 3, 4, 5];
@@ -242,7 +243,7 @@ const MapaProblemasIntervencoes = () => {
   const { notify, confirm } = useNotifications();
   const [aba, setAba] = useState('mapa');
   const userRole = (JSON.parse(localStorage.getItem('user') || '{}')?.role || 'USER').toUpperCase();
-  const canManage = ['PROFISSIONAL', 'GESTOR'].includes(userRole);
+  const canManage = temNivel(userRole, PROFISSIONAL);
   const [ubsInfo, setUbsInfo] = useState(null);
   const [ubsId, setUbsId] = useState(() => CACHE.get('pi_ubs') || '');
   const [problems, setProblems] = useState(() => {

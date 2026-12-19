@@ -61,7 +61,8 @@ const Notificacoes = () => {
   const generateMailtoLink = (user) => {
     const roleMap = {
       "USER": "Paciente",
-      "GESTOR": "Gestor",
+      "GESTOR": "Gerente",
+      "ADMIN": "Administrador",
       "PROFISSIONAL": "Profissional de Saúde",
     };
     const roleDisplay = user.cargo || roleMap[user.role] || user.role;

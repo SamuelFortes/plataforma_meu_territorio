@@ -25,6 +25,9 @@ from app.utils.jwt_handler import (
 )
 from app.utils.email_sender import send_password_reset_email
 from app.utils.cpf_validator import validate_cpf
+from app.utils.perfis import (
+    CARGO_ACS, CARGOS_PROFISSIONAIS, PROFISSIONAL, ROTULOS, cargo_canonico, normalizar_role, pode_atribuir_role, tem_nivel,
+)
 from app.utils.deps import get_current_active_user, get_current_gestor_user, get_current_admin_user
 from app.utils.limiter import limiter
 from slowapi.util import get_remote_address
@@ -185,8 +188,7 @@ async def get_me(
     db: AsyncSession = Depends(get_db),
     current_user: Usuario = Depends(get_current_active_user),
 ):
-    role = (current_user.role or "USER").upper()
-    is_prof = role in ("PROFISSIONAL", "GESTOR")
+    is_prof = tem_nivel(current_user, PROFISSIONAL)
     if not is_prof:
         resultado = await db.execute(
             select(ProfissionalUbs.id)
@@ -215,6 +217,14 @@ class ProfissionalCreate(BaseModel):
 class ProfessionalRequestCreate(BaseModel):
     cargo: str = Field(..., min_length=2, max_length=100)
     registro_profissional: str = Field(..., min_length=3, max_length=50)
+
+    @field_validator("cargo")
+    @classmethod
+    def validate_cargo(cls, v: str):
+        cargo = cargo_canonico(v)
+        if cargo is None:
+            raise ValueError(f"Cargo inválido. Use um destes: {', '.join(CARGOS_PROFISSIONAIS)}")
+        return cargo
 
 
 class ProfessionalRequestOut(BaseModel):
@@ -382,7 +392,7 @@ async def create_acs_user(
         senha=hash_password(payload.senha),
         cpf=payload.cpf,
         role="PROFISSIONAL",
-        cargo="Agente Comunitário de Saúde",
+        cargo=CARGO_ACS,
         welcome_email_sent=False,
     )
     db.add(usuario)
@@ -538,15 +548,13 @@ async def login_user(request: Request, payload: UsuarioLogin, db: AsyncSession =
     
     await reset_login_attempts(db, usuario)
     
-    role = (usuario.role or "USER").upper()
-    if role not in ("USER", "PROFISSIONAL", "GESTOR", "ADMIN"):
-        role = "USER"
+    role = normalizar_role(usuario.role)
 
     resultado = await db.execute(
         select(ProfissionalUbs.id).filter(ProfissionalUbs.usuario_id == usuario.id).limit(1)
     )
     tem_registro_prof = resultado.first() is not None
-    is_profissional = role in ("PROFISSIONAL", "GESTOR", "ADMIN") or tem_registro_prof
+    is_profissional = tem_nivel(role, PROFISSIONAL) or tem_registro_prof
 
     token_acesso = create_access_token(
         data={"sub": str(usuario.id), "email": usuario.email, "is_profissional": is_profissional, "role": role, "cargo": usuario.cargo}
@@ -578,8 +586,8 @@ async def create_professional_request(
     db: AsyncSession = Depends(get_db),
     current_user: Usuario = Depends(get_current_active_user),
 ):
-    role = (current_user.role or "USER").upper()
-    if role in ("PROFISSIONAL", "GESTOR"):
+    role = normalizar_role(current_user.role)
+    if tem_nivel(role, PROFISSIONAL):
         raise HTTPException(status_code=400, detail="Usuário já é profissional")
 
     # Uma solicitação por usuário (MVP). Se rejeitada, permite reenvio atualizando a mesma linha.
@@ -588,7 +596,7 @@ async def create_professional_request(
     if existente is not None:
         if existente.status == "PENDING":
             raise HTTPException(status_code=400, detail="Você já possui uma solicitação pendente")
-        if existente.status == "APPROVED" and role in ("PROFISSIONAL", "GESTOR", "ADMIN"):
+        if existente.status == "APPROVED" and tem_nivel(role, PROFISSIONAL):
             raise HTTPException(status_code=400, detail="Sua solicitação já foi aprovada")
 
     # Evita colisão com outra solicitação de outro usuário
@@ -706,6 +714,11 @@ async def approve_professional_request(
         raise HTTPException(status_code=404, detail="Solicitação não encontrada")
     if solicitacao.status != "PENDING":
         raise HTTPException(status_code=400, detail="Solicitação não está pendente")
+    if not pode_atribuir_role(current_user, payload.role):
+        raise HTTPException(
+            status_code=403,
+            detail=f"Você não pode atribuir o perfil {ROTULOS[payload.role]}. Apenas o administrador cria gerentes.",
+        )
 
     # Carrega usuário alvo
     resultado = await db.execute(select(Usuario).where(Usuario.id == solicitacao.user_id))
@@ -939,14 +952,14 @@ async def google_callback(
     if not usuario.ativo:
         return RedirectResponse(f"{_FRONTEND_URL}/login?error=conta_inativa")
 
-    role = (usuario.role or "USER").upper()
+    role = normalizar_role(usuario.role)
     resultado_prof = await db.execute(
         select(ProfissionalUbs.id).where(
             ProfissionalUbs.usuario_id == usuario.id,
             ProfissionalUbs.ativo == True,
         ).limit(1)
     )
-    is_profissional = role in ("PROFISSIONAL", "GESTOR", "ADMIN") or resultado_prof.first() is not None
+    is_profissional = tem_nivel(role, PROFISSIONAL) or resultado_prof.first() is not None
 
     token = create_access_token(
         data={
@@ -1041,12 +1054,18 @@ async def admin_set_user_role(
                 status_code=400,
                 detail="É obrigatório definir um cargo para usuários com o role PROFISSIONAL"
             )
-        usuario.cargo = payload.cargo.strip()
+        cargo = cargo_canonico(payload.cargo)
+        if cargo is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cargo inválido. Use um destes: {', '.join(CARGOS_PROFISSIONAIS)}",
+            )
+        usuario.cargo = cargo
         # Também atualiza na tabela de profissionais, se houver registro lá
         # (usuario_id não é único; atualiza todas as linhas, coerente com o delete do else)
         resultado_prof = await db.execute(select(ProfissionalUbs).where(ProfissionalUbs.usuario_id == user_id))
         for profissional in resultado_prof.scalars().all():
-            profissional.cargo = payload.cargo.strip()
+            profissional.cargo = cargo
     else:
         # Se for qualquer outro role, remove o cargo do Usuário
         usuario.cargo = None
@@ -1087,9 +1106,12 @@ async def criar_cargo(
     current_user: Usuario = Depends(get_current_gestor_user),
 ):
     """Cria um novo cargo (somente GESTOR)."""
-    nome = payload.nome.strip()
-    if not nome:
-        raise HTTPException(status_code=400, detail="Nome do cargo é obrigatório.")
+    nome = cargo_canonico(payload.nome)
+    if nome is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Por enquanto só são aceitos os cargos: {', '.join(CARGOS_PROFISSIONAIS)}.",
+        )
 
     resultado = await db.execute(select(Cargo).where(Cargo.nome == nome))
     if resultado.scalar_one_or_none():

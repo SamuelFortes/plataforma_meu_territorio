@@ -15,6 +15,7 @@ import {
   ClockIcon,
   InboxIcon,
 } from '@heroicons/react/24/outline';
+import { GESTOR, ROTULOS, normalizarRole, temNivel } from '../utils/perfis';
 
 /* ─── helpers ─── */
 const assuntoLabel = { duvida: 'Dúvida', sugestao: 'Sugestão', problema: 'Problema Técnico' };
@@ -67,9 +68,9 @@ const ChatBubble = ({ conteudo, nomeAutor, roleAutor, createdAt, isOwn }) => (
   <div className={`flex flex-col mb-3 ${isOwn ? 'items-end' : 'items-start'}`}>
     <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1 px-1">
       {nomeAutor || 'Usuário'}
-      {roleAutor === 'GESTOR' && (
+      {temNivel(roleAutor, GESTOR) && (
         <span className="ml-1.5 text-[10px] bg-cyan-100 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 px-1.5 py-0.5 rounded-full font-semibold">
-          Gestor
+          {ROTULOS[normalizarRole(roleAutor)]}
         </span>
       )}
     </span>
@@ -90,7 +91,7 @@ const ChatBubble = ({ conteudo, nomeAutor, roleAutor, createdAt, isOwn }) => (
 const SuporteFeedback = () => {
   const { notify } = useNotifications();
   const currentUser = (() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } })();
-  const isGestor = (currentUser?.role || 'USER').toUpperCase() === 'GESTOR';
+  const isGestor = temNivel(currentUser, GESTOR);
 
   const [showNovoForm, setShowNovoForm] = useState(false);
   const [novoForm, setNovoForm] = useState({ assunto: 'duvida', mensagem: '' });

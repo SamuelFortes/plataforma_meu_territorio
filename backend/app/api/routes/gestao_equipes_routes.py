@@ -19,6 +19,7 @@ from app.schemas.gestao_equipes_schemas import (
     KpisTerritorioOut,
     AcsUserOut,
 )
+from app.utils.perfis import GESTOR, PROFISSIONAL, tem_nivel
 from app.utils.deps import get_current_user
 from app.models.diagnostico_models import UBS
 
@@ -51,22 +52,18 @@ def _normalize_localidades(localidades):
     return normalized
 
 
-VIEW_ROLES = ("GESTOR", "ADMIN", "PROFISSIONAL")
-EDIT_ROLES = ("GESTOR", "ADMIN")
 
 
 def _ensure_can_view(current_user: Usuario):
     """Consulta de KPIs, microáreas, agentes e exportação em PDF."""
-    role = (current_user.role or "USER").upper()
-    if role not in VIEW_ROLES:
-        raise HTTPException(status_code=403, detail="Acesso restrito a profissionais e gestores.")
+    if not tem_nivel(current_user, PROFISSIONAL):
+        raise HTTPException(status_code=403, detail="Acesso restrito a profissionais e gerentes.")
 
 
 def _ensure_allowed(current_user: Usuario):
     """Criação, edição, exclusão e vínculo de agentes — restrito a gestores."""
-    role = (current_user.role or "USER").upper()
-    if role not in EDIT_ROLES:
-        raise HTTPException(status_code=403, detail="Acesso restrito a gestores.")
+    if not tem_nivel(current_user, GESTOR):
+        raise HTTPException(status_code=403, detail="Acesso restrito a gerentes.")
 
 
 # ─── KPIs ─────────────────────────────────────────────────────────────
