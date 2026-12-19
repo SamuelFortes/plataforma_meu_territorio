@@ -16,13 +16,14 @@ import {
   XMarkIcon,
   ClipboardDocumentCheckIcon,
 } from '@heroicons/react/24/outline';
+import { GESTOR, PROFISSIONAL, ROTULOS, USER, ehAdmin, ehRecepcionista, normalizarRole, temNivel } from '../utils/perfis';
 import { ubsService } from '../services/ubsService';
 import { api } from '../services/api';
 import { useNotifications } from './ui/Notifications';
 
 const SolicitarAcessoModal = ({ user, onClose }) => {
   const { notify } = useNotifications();
-  const userRole = (user?.role || 'USER').toUpperCase();
+  const userRole = normalizarRole(user?.role);
   const [cargos, setCargos] = useState([]);
   const [form, setForm] = useState({ cargo: '', registro_profissional: '' });
   const [minhaSolicitacao, setMinhaSolicitacao] = useState(undefined);
@@ -58,7 +59,7 @@ const SolicitarAcessoModal = ({ user, onClose }) => {
         requiresAuth: true,
         body: JSON.stringify({ cargo: form.cargo, registro_profissional: form.registro_profissional.trim() }),
       });
-      notify({ type: 'success', message: 'Solicitação enviada! Aguarde a aprovação do gestor.' });
+      notify({ type: 'success', message: 'Solicitação enviada! Aguarde a aprovação do gerente.' });
       onClose();
     } catch (err) {
       notify({ type: 'error', message: err.message || 'Erro ao enviar solicitação.' });
@@ -116,7 +117,7 @@ const SolicitarAcessoModal = ({ user, onClose }) => {
               </div>
             )}
             <p className="text-sm text-gray-600 dark:text-slate-400">
-              Informe seu cargo e número de registro profissional. O gestor da UBS irá analisar sua solicitação.
+              Informe seu cargo e número de registro profissional. O gerente da UBS irá analisar sua solicitação.
             </p>
             <div>
               <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cargo</label>
@@ -183,10 +184,11 @@ const NavBar = ({ isDark, onToggleTheme }) => {
   };
 
   const isActive = (path) => location.pathname === path;
-  const role = (user?.role || 'USER').toUpperCase();
-  const isAdmin = role === 'ADMIN';
-  const roleLabel = isAdmin ? 'Admin' : role.toLowerCase();
-  const canSetupUbs = ['PROFISSIONAL', 'GESTOR', 'ADMIN'].includes(role);
+  const role = normalizarRole(user?.role);
+  const isAdmin = ehAdmin(role);
+  const isGerente = temNivel(role, GESTOR); // gerente ou administrador
+  const roleLabel = ROTULOS[role];
+  const canSetupUbs = temNivel(role, PROFISSIONAL);
 
   useEffect(() => {
     let active = true;
@@ -204,7 +206,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
   }, [canSetupUbs]);
 
   useEffect(() => {
-    if (role !== 'GESTOR' && !isAdmin) return;
+    if (!isGerente) return;
     let active = true;
     const loadPending = async () => {
       try {
@@ -214,7 +216,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
     };
     loadPending();
     return () => { active = false; };
-  }, [role, isAdmin]);
+  }, [isGerente]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -263,7 +265,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                 </Link>
 
 
-                {(isAdmin || role === 'GESTOR' || user?.cargo === 'Recepcionista') && (
+                {(isGerente || ehRecepcionista(user)) && (
                   <Link
                     to="/gerenciar-mensagens"
                     className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
@@ -295,7 +297,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                 <span className="text-sm font-semibold text-gray-900 dark:text-white">
                   Bem-vindo(a)
                 </span>
-                <span className="text-xs text-gray-500 dark:text-slate-400 flex items-center capitalize">
+                <span className="text-xs text-gray-500 dark:text-slate-400 flex items-center">
                   <UserCircleIcon className="w-3 h-3 mr-1" />
                   {user?.cargo ? `${user.cargo}` : `Acesso: ${roleLabel}`}
                 </span>
@@ -320,7 +322,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                       Configurações
                     </Link>
 
-                    {(isAdmin || role === 'GESTOR' || user?.cargo === 'Recepcionista') && (
+                    {(isGerente || ehRecepcionista(user)) && (
                       <Link
                         to="/notificacoes"
                         className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
@@ -331,7 +333,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                       </Link>
                     )}
 
-                    {role === 'USER' && (
+                    {role === USER && (
                       <button
                         onClick={() => { setIsUserMenuOpen(false); setSolicitarModalOpen(true); }}
                         className="w-full flex items-center px-4 py-2 text-sm text-cyan-600 dark:text-cyan-400 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors text-left"
@@ -341,7 +343,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                       </button>
                     )}
 
-                    {(isAdmin || role === 'GESTOR') && (
+                    {isGerente && (
                       <Link
                         to="/solicitacoes"
                         className="flex items-center justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
@@ -359,7 +361,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                       </Link>
                     )}
 
-                    {(isAdmin || role === 'GESTOR') && (
+                    {isGerente && (
                       <Link
                         to="/gerenciar-cargos"
                         className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
@@ -370,7 +372,7 @@ const NavBar = ({ isDark, onToggleTheme }) => {
                       </Link>
                     )}
 
-                    {(isAdmin || role === 'GESTOR') && (
+                    {isGerente && (
                       <Link
                         to="/gerenciar-ubs"
                         className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"

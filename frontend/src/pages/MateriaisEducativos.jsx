@@ -13,6 +13,7 @@ import {
 import { api } from '../services/api';
 import { ubsService } from '../services/ubsService';
 import { useNotifications } from '../components/ui/Notifications';
+import { PROFISSIONAL, temNivel } from '../utils/perfis';
 
 const BASE_API = import.meta.env.PROD
   ? '/api'
@@ -61,7 +62,7 @@ const MateriaisEducativos = () => {
   const user = userJson ? JSON.parse(userJson) : null;
   const role = (user?.role || 'USER').toUpperCase();
   // Deve espelhar EDIT_ROLES em backend/app/api/routes/materiais_routes.py
-  const canManageMaterials = ['PROFISSIONAL', 'GESTOR', 'ADMIN'].includes(role);
+  const canManageMaterials = temNivel(role, PROFISSIONAL);
   const [ubsInfo, setUbsInfo] = useState(null);
   const [ubsId, setUbsId] = useState('');
   const [materials, setMaterials] = useState([]);
@@ -127,7 +128,7 @@ const MateriaisEducativos = () => {
   const handleCreate = async (event) => {
     event.preventDefault();
     if (!canManageMaterials) {
-      notify({ type: 'warning', message: 'Apenas profissionais e gestores podem cadastrar materiais.' });
+      notify({ type: 'warning', message: 'Apenas profissionais e gerentes podem cadastrar materiais.' });
       return;
     }
     if (!ubsId) {
@@ -176,7 +177,7 @@ const MateriaisEducativos = () => {
 
   const handleDelete = async (materialId) => {
     if (!canManageMaterials) {
-      notify({ type: 'warning', message: 'Apenas profissionais e gestores podem remover materiais.' });
+      notify({ type: 'warning', message: 'Apenas profissionais e gerentes podem remover materiais.' });
       return;
     }
     const confirmed = await confirm({
@@ -198,7 +199,7 @@ const MateriaisEducativos = () => {
 
   const handleUpload = async (materialId) => {
     if (!canManageMaterials) {
-      notify({ type: 'warning', message: 'Apenas profissionais e gestores podem enviar arquivos.' });
+      notify({ type: 'warning', message: 'Apenas profissionais e gerentes podem enviar arquivos.' });
       return;
     }
     const file = fileInputs[materialId];
@@ -240,7 +241,7 @@ const MateriaisEducativos = () => {
 
   const handleDeleteFile = async (fileId) => {
     if (!canManageMaterials) {
-      notify({ type: 'warning', message: 'Apenas profissionais e gestores podem remover arquivos.' });
+      notify({ type: 'warning', message: 'Apenas profissionais e gerentes podem remover arquivos.' });
       return;
     }
     const confirmed = await confirm({

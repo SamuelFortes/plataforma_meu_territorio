@@ -1,5 +1,6 @@
 import React from 'react';
 import Card from './Card';
+import { ADMIN, USER, temNivel } from '../utils/perfis';
 import {
   ClipboardDocumentListIcon,
   CalendarDaysIcon,
@@ -14,10 +15,7 @@ import {
 const CardGrid = () => {
   const userJson = localStorage.getItem('user');
   const user = userJson ? JSON.parse(userJson) : null;
-  const role = (user?.role || 'USER').toUpperCase();
   const cargo = user?.cargo || null;
-
-  const isAdmin = role === 'ADMIN';
 
   const allCards = [
     {
@@ -25,52 +23,50 @@ const CardGrid = () => {
       to: '/relatorios-situacionais',
       icon: DocumentTextIcon,
       inDevelopment: false,
-      allowed: ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN']
+      minRole: USER
     },
     {
       title: 'Marcação de Serviços',
       to: '/agendamento',
       icon: CalendarDaysIcon,
       inDevelopment: false,
-      allowed: ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN']
+      minRole: USER
     },
     {
       title: 'Suporte e Feedback',
       to: '/suporte-feedback',
       icon: LifebuoyIcon,
       inDevelopment: false,
-      allowed: ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN']
+      minRole: USER
     },
     {
       title: 'Materiais Educativos',
       to: '/materiais-educativos',
       icon: BookOpenIcon,
       inDevelopment: false,
-      allowed: ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN']
+      minRole: USER
     },
     {
       title: 'Cronograma e Calendário',
       to: '/cronograma',
       icon: CalendarIcon,
       inDevelopment: false,
-      allowed: ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN']
+      minRole: USER
     },
     {
       title: 'Painel Administrativo',
       to: '/admin',
       icon: ChartBarIcon,
       inDevelopment: false,
-      allowed: ['ADMIN']
+      minRole: ADMIN
     },
   ];
 
-  const filteredCards = isAdmin
-    ? allCards
-    : allCards.filter(card => {
-        const roleOk = card.allowed.includes(role);
-        const cargoOk = card.allowedCargos && card.allowedCargos.includes(cargo);
-        return roleOk || cargoOk;
-      });
+  const filteredCards = allCards.filter(card => {
+    const roleOk = temNivel(user, card.minRole);
+    const cargoOk = card.allowedCargos && card.allowedCargos.includes(cargo);
+    return roleOk || cargoOk;
+  });
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">

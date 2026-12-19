@@ -4,6 +4,7 @@ import AppointmentList from '../components/agendamento/AppointmentList';
 import BookingForm from '../components/agendamento/BookingForm';
 import CalendarView from '../components/agendamento/CalendarView';
 import { useNotifications } from '../components/ui/Notifications';
+import { PROFISSIONAL, temNivel } from '../utils/perfis';
 
 const Agendamento = () => {
   const { notify, confirm } = useNotifications();
@@ -24,7 +25,7 @@ const Agendamento = () => {
     user = null;
   }
 
-  const isStaff = ['PROFISSIONAL', 'GESTOR'].includes(user?.role);
+  const isStaff = temNivel(user, PROFISSIONAL);
 
   useEffect(() => {
     if (activeTab === 'meus') {

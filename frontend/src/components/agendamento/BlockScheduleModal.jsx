@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { agendamentoService } from '../../services/agendamentoService';
 import { TrashIcon } from '@heroicons/react/24/outline';
 import { useNotifications } from '../ui/Notifications';
+import { GESTOR, temNivel } from '../../utils/perfis';
 
 const BlockScheduleModal = ({ onClose, onSuccess, user }) => {
   const { notify, confirm } = useNotifications();
-  const isGestor = user?.role === 'GESTOR';
+  const isGestor = temNivel(user, GESTOR);
 
   const [bloqueios, setBloqueios] = useState([]);
   const [profissionais, setProfissionais] = useState([]);

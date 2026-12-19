@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNotifications } from '../components/ui/Notifications';
 import { api } from '../services/api';
+import { ADMIN, GESTOR, PROFISSIONAL, ROTULOS, USER } from '../utils/perfis';
 
-const ROLE_OPTIONS = ['USER', 'PROFISSIONAL', 'GESTOR', 'ADMIN'];
+// Do maior para o menor nível de acesso.
+const ROLE_OPTIONS = [ADMIN, GESTOR, PROFISSIONAL, USER];
 
 const ROLE_BADGE = {
   USER:         'bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-300',
@@ -44,17 +46,17 @@ const AdminPanel = () => {
 
     const confirmed = await confirm({
       title: 'Alterar permissão',
-      message: `Alterar ${usuario.nome} de ${usuario.role} para ${novoRole}?`,
+      message: `Alterar ${usuario.nome} de ${ROTULOS[usuario.role] || usuario.role} para ${ROTULOS[novoRole]}?`,
       confirmLabel: 'Confirmar',
       cancelLabel: 'Cancelar',
     });
     if (!confirmed) return;
 
     let cargo = null;
-    if (novoRole === 'PROFISSIONAL') {
+    if (novoRole === PROFISSIONAL) {
       const respCargo = await prompt({
         title: 'Definir Cargo',
-        message: `Selecione o cargo para o novo PROFISSIONAL (${usuario.nome}):`,
+        message: `Selecione o cargo do novo profissional (${usuario.nome}):`,
         placeholder: 'Selecione o cargo...',
         initialValue: usuario.cargo || '',
         options: cargos,
@@ -82,7 +84,7 @@ const AdminPanel = () => {
           return {
             ...u,
             role: novoRole,
-            cargo: novoRole === 'PROFISSIONAL' ? cargo : null
+            cargo: novoRole === PROFISSIONAL ? cargo : null
           };
         }
         return u;
@@ -187,7 +189,7 @@ const AdminPanel = () => {
                     <td className="px-5 py-4 text-sm text-gray-500 dark:text-slate-400">
                       <div className="flex items-center gap-2">
                         <span>{u.cargo || '—'}</span>
-                        {u.role === 'PROFISSIONAL' && (
+                        {u.role === PROFISSIONAL && (
                           <button
                             onClick={() => handleEditCargo(u)}
                             title="Editar Cargo"
@@ -202,7 +204,7 @@ const AdminPanel = () => {
                     </td>
                     <td className="px-5 py-4">
                       <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${ROLE_BADGE[u.role] ?? ''}`}>
-                        {u.role}
+                        {ROTULOS[u.role] || u.role}
                       </span>
                     </td>
                     <td className="px-5 py-4">
@@ -218,7 +220,7 @@ const AdminPanel = () => {
                                 : 'hover:opacity-80 cursor-pointer'
                             } ${ROLE_BADGE[r] ?? 'bg-gray-100 text-gray-700'} border-current`}
                           >
-                            {r}
+                            {ROTULOS[r]}
                           </button>
                         ))}
                       </div>

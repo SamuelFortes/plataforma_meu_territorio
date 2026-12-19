@@ -3,6 +3,7 @@ import { agendamentoService } from '../../services/agendamentoService';
 import BlockScheduleModal from './BlockScheduleModal';
 import BookingForm from './BookingForm';
 import { useNotifications } from '../ui/Notifications';
+import { GESTOR, PROFISSIONAL, ehRecepcionista, temNivel } from '../../utils/perfis';
 
 const CalendarView = ({ user }) => {
   const { notify, confirm } = useNotifications();
@@ -14,9 +15,9 @@ const CalendarView = ({ user }) => {
   const [isRescheduleModalOpen, setIsRescheduleModalOpen] = useState(false);
   const [selectedApt, setSelectedApt] = useState(null);
 
-  const isGestor = user?.role === 'GESTOR';
-  const canManage = ['PROFISSIONAL', 'GESTOR'].includes(user?.role);
-  const canConfirm = user?.role === 'GESTOR' || user?.cargo === 'Recepcionista';
+  const isGestor = temNivel(user, GESTOR);
+  const canManage = temNivel(user, PROFISSIONAL);
+  const canConfirm = temNivel(user, GESTOR) || ehRecepcionista(user);
 
   const getStartOfWeek = (date) => {
     const d = new Date(date);

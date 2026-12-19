@@ -27,8 +27,11 @@ import BackBar from './components/ui/BackBar';
 import ChatbotSuporte from './components/ui/ChatbotSuporte';
 import { NotificationsProvider } from './components/ui/Notifications';
 import { api } from './services/api';
+import { ADMIN, GESTOR, PROFISSIONAL, USER, ehAdmin, temNivel } from './utils/perfis';
 
-const ProtectedRoute = ({ children, allowedRoles, allowedCargos }) => {
+// minRole: perfil mínimo na hierarquia (ADMIN > GESTOR > PROFISSIONAL > USER).
+// allowedCargos: cargos que também entram mesmo abaixo do mínimo (ex.: Recepcionista).
+const ProtectedRoute = ({ children, minRole, allowedCargos }) => {
   const userJson = localStorage.getItem('user');
   const user = userJson ? JSON.parse(userJson) : null;
 
@@ -36,11 +39,10 @@ const ProtectedRoute = ({ children, allowedRoles, allowedCargos }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles || allowedCargos) {
-    const isAdmin = user.role === 'ADMIN';
-    const roleOk = allowedRoles && allowedRoles.includes(user.role);
+  if (minRole || allowedCargos) {
+    const roleOk = minRole && temNivel(user, minRole);
     const cargoOk = allowedCargos && allowedCargos.includes(user.cargo);
-    if (!isAdmin && !roleOk && !cargoOk) {
+    if (!roleOk && !cargoOk) {
       return <Navigate to="/dashboard" replace />;
     }
   }
@@ -52,8 +54,8 @@ const UbsGate = ({ children }) => {
   const [status, setStatus] = useState({ loading: true, hasUbs: true });
   const userJson = localStorage.getItem('user');
   const user = userJson ? JSON.parse(userJson) : null;
-  const isAdmin = user?.role === 'ADMIN';
-  const isGestor = user?.role === 'GESTOR';
+  const isAdmin = ehAdmin(user);
+  const isGestor = user?.role === GESTOR;
 
   useEffect(() => {
     if (isAdmin) {
@@ -141,7 +143,7 @@ function App() {
               } />
               
               <Route path="/agendamento" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <Agendamento />
                   </UbsGate>
@@ -149,7 +151,7 @@ function App() {
               } />
 
               <Route path="/relatorios-situacionais" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <RelatoriosSituacionais />
                   </UbsGate>
@@ -157,13 +159,13 @@ function App() {
               } />
 
               <Route path="/setup-ubs" element={
-                <ProtectedRoute allowedRoles={['GESTOR']}>
+                <ProtectedRoute minRole={GESTOR}>
                   <SetupUbs />
                 </ProtectedRoute>
               } />
 
               <Route path="/solicitacoes" element={
-                <ProtectedRoute allowedRoles={['GESTOR']}>
+                <ProtectedRoute minRole={GESTOR}>
                   <UbsGate>
                     <GestorSolicitacoes />
                   </UbsGate>
@@ -171,19 +173,19 @@ function App() {
               } />
 
               <Route path="/gerenciar-cargos" element={
-                <ProtectedRoute allowedRoles={['GESTOR']}>
+                <ProtectedRoute minRole={GESTOR}>
                   <GerenciarCargos />
                 </ProtectedRoute>
               } />
 
               <Route path="/gerenciar-ubs" element={
-                <ProtectedRoute allowedRoles={['GESTOR']}>
+                <ProtectedRoute minRole={GESTOR}>
                   <GerenciarUbs />
                 </ProtectedRoute>
               } />
 
               <Route path="/notificacoes" element={
-                <ProtectedRoute allowedRoles={['GESTOR']} allowedCargos={['Recepcionista']}>
+                <ProtectedRoute minRole={GESTOR} allowedCargos={['Recepcionista']}>
                   <UbsGate>
                     <Notificacoes />
                   </UbsGate>
@@ -191,7 +193,7 @@ function App() {
               } />
 
               <Route path="/mapa-problemas-intervencoes" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <MapaProblemasIntervencoes />
                   </UbsGate>
@@ -199,7 +201,7 @@ function App() {
               } />
 
               <Route path="/materiais-educativos" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <MateriaisEducativos />
                   </UbsGate>
@@ -207,7 +209,7 @@ function App() {
               } />
 
               <Route path="/cronograma" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <Cronograma />
                   </UbsGate>
@@ -215,7 +217,7 @@ function App() {
               } />
 
               <Route path="/suporte-feedback" element={
-                <ProtectedRoute allowedRoles={['USER', 'PROFISSIONAL', 'GESTOR']}>
+                <ProtectedRoute minRole={USER}>
                   <UbsGate>
                     <SuporteFeedback />
                   </UbsGate>
@@ -223,7 +225,7 @@ function App() {
               } />
 
               <Route path="/gerenciar-mensagens" element={
-                <ProtectedRoute allowedRoles={['GESTOR']} allowedCargos={['Recepcionista']}>
+                <ProtectedRoute minRole={GESTOR} allowedCargos={['Recepcionista']}>
                   <UbsGate>
                     <GerenciarMensagens />
                   </UbsGate>
@@ -231,7 +233,7 @@ function App() {
               } />
 
               <Route path="/gestao-equipes" element={
-                <ProtectedRoute allowedRoles={['GESTOR', 'PROFISSIONAL']} allowedCargos={['Recepcionista']}>
+                <ProtectedRoute minRole={PROFISSIONAL} allowedCargos={['Recepcionista']}>
                   <UbsGate>
                     <GestaoEquipesMicroareas />
                   </UbsGate>
@@ -239,7 +241,7 @@ function App() {
               } />
 
               <Route path="/redefinir-senha" element={
-                <ProtectedRoute allowedRoles={['GESTOR']} allowedCargos={['Recepcionista']}>
+                <ProtectedRoute minRole={GESTOR} allowedCargos={['Recepcionista']}>
                   <UbsGate>
                     <RedefinirSenha />
                   </UbsGate>
@@ -253,7 +255,7 @@ function App() {
               } />
 
               <Route path="/admin" element={
-                <ProtectedRoute allowedRoles={['ADMIN']}>
+                <ProtectedRoute minRole={ADMIN}>
                   <AdminPanel />
                 </ProtectedRoute>
               } />

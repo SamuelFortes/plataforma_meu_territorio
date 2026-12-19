@@ -11,6 +11,7 @@ import {
   UserCircleIcon,
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
+import { GESTOR, ehRecepcionista, temNivel } from '../utils/perfis';
 
 // ─── Dados mockados (fallback caso a API não responda) ─────────────
 const MOCK_KPIS = {
@@ -106,7 +107,7 @@ const GestaoEquipesMicroareas = () => {
   const canEdit = useMemo(() => {
     const role = (currentUser?.role || 'USER').toUpperCase();
     // Deve espelhar _ensure_allowed em backend/app/api/routes/gestao_equipes_routes.py
-    return role === 'GESTOR' || role === 'ADMIN' || currentUser?.cargo === 'Recepcionista';
+    return temNivel(role, GESTOR) || ehRecepcionista(currentUser);
   }, [currentUser]);
 
   const [kpis, setKpis] = useState(MOCK_KPIS);

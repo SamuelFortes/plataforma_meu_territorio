@@ -23,6 +23,7 @@ import {
   shiftCursor,
   useOccurrences,
 } from '../components/cronograma/CalendarViews';
+import { PROFISSIONAL, temNivel } from '../utils/perfis';
 
 /* ─── helpers ─── */
 
@@ -204,7 +205,7 @@ const Cronograma = () => {
   const userJson = localStorage.getItem('user');
   const currentUser = userJson ? JSON.parse(userJson) : null;
   const role = (currentUser?.role || 'USER').toUpperCase();
-  const canEdit = ['PROFISSIONAL', 'GESTOR', 'ADMIN'].includes(role);
+  const canEdit = temNivel(role, PROFISSIONAL);
 
   const [ubsOptions, setUbsOptions] = useState([]);
   const [selectedUbs, setSelectedUbs] = useState('');
