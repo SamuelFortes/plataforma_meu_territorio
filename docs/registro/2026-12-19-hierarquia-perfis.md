@@ -38,9 +38,10 @@ Hierarquia única, definida em um lugar no backend e espelhada no frontend:
   Comunitário de Saúde** continuam aceitos por enquanto (já eram usados na
   agenda e na Gestão de Equipes). Variações como "médica" e "enfermeira" são
   gravadas com o nome oficial. Dados já existentes no banco não foram alterados.
-- Base pronta para funcionalidades exclusivas de médico:
-  `get_current_medico_user` (backend) e `acessoMedico` (frontend). Médico,
-  gerente e administrador acessam; enfermeiro e paciente não.
+- Base pronta, mas **não usada por enquanto**, para funcionalidades exclusivas
+  de médico: `get_current_medico_user` (backend) e `acessoMedico` (frontend).
+  Médico, gerente e administrador acessam; enfermeiro e paciente não. Em
+  2026-12-19 ficou decidido que não há, por ora, nada exclusivo de médico.
 
 ## Como verificar
 
@@ -56,6 +57,5 @@ Hierarquia única, definida em um lugar no backend e espelhada no frontend:
 
 ## Pendências
 
-- Definir **o que só o médico vê** e aplicar `get_current_medico_user` / `acessoMedico`.
 - Decidir o futuro dos cargos Recepcionista e Agente Comunitário de Saúde.
 - Corrigir os 4 testes antigos que já falhavam.
