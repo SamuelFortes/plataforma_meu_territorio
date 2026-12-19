@@ -15,11 +15,10 @@ from app.schemas.agendamento_schemas import (
     BloqueioAgendaResponse
 )
 from app.utils.deps import get_current_user
+from app.utils.perfis import GESTOR, PROFISSIONAL, tem_nivel
 
 agendamento_router = APIRouter(tags=["Agendamentos"])
 
-STAFF_ROLES = {"PROFISSIONAL", "GESTOR"}
-AGENDA_VIEW_ROLES = {"PROFISSIONAL", "GESTOR"}
 
 
 def _validate_two_week_window(target: datetime, now_utc: datetime) -> None:
@@ -142,7 +141,7 @@ async def atualizar_agendamento(
     # Nota: Simplificando. Se o usuário for profissional, assume que pode gerenciar.
     # Idealmente checar se ele é O profissional da consulta ou admin.
     is_owner = agendamento.paciente_id == current_user.id
-    is_staff = current_user.role in STAFF_ROLES
+    is_staff = tem_nivel(current_user, PROFISSIONAL)
     
     if not (is_owner or is_staff):
         raise HTTPException(status_code=403, detail="Sem permissão")
@@ -184,7 +183,7 @@ async def confirmar_consulta(
     """
     Recepcionista envia confirmação.
     """
-    if current_user.role not in STAFF_ROLES: 
+    if not tem_nivel(current_user, PROFISSIONAL):
         raise HTTPException(status_code=403, detail="Apenas funcionários podem enviar confirmações.")
         
     agendamento = await db.get(Agendamento, agendamento_id)
@@ -225,11 +224,11 @@ async def get_agenda_profissional(
     Ver agenda semanal de um profissional.
     Acessível por: Recepcionista, ACS, Profissional (para ver a própria).
     """
-    if current_user.role not in AGENDA_VIEW_ROLES:
+    if not tem_nivel(current_user, PROFISSIONAL):
         raise HTTPException(status_code=403, detail="Acesso restrito a profissionais.")
 
-    # PROFISSIONAL só pode ver a própria agenda
-    if current_user.role == "PROFISSIONAL":
+    # Abaixo de gerente, o profissional só pode ver a própria agenda
+    if not tem_nivel(current_user, GESTOR):
         result_me = await db.execute(
             select(ProfissionalUbs).where(ProfissionalUbs.usuario_id == current_user.id)
         )
@@ -293,7 +292,7 @@ async def criar_bloqueio(
         prof = await db.get(ProfissionalUbs, target_prof_id)
         if not prof:
              raise HTTPException(status_code=404, detail="Profissional não encontrado.")
-        if current_user.role not in ("GESTOR", "ADMIN"):
+        if not tem_nivel(current_user, GESTOR):
             query_prof = select(ProfissionalUbs).where(ProfissionalUbs.usuario_id == current_user.id)
             result = await db.execute(query_prof)
             me_profissional = result.scalars().first()
@@ -323,7 +322,7 @@ async def listar_meus_bloqueios(
     GESTOR: pode ver bloqueios de qualquer profissional via profissional_id.
     PROFISSIONAL: só pode ver os próprios bloqueios (profissional_id é ignorado se for de outro).
     """
-    is_gestor = (current_user.role or "").upper() == "GESTOR"
+    is_gestor = tem_nivel(current_user, GESTOR)
 
     # Resolve o ProfissionalUbs do usuário logado
     result_me = await db.execute(
@@ -363,8 +362,8 @@ async def deletar_bloqueio(
     if not bloqueio:
         raise HTTPException(status_code=404, detail="Bloqueio não encontrado.")
 
-    # Se for Gestor, permite excluir qualquer bloqueio
-    if current_user.role == "GESTOR":
+    # Gerente (ou acima) pode excluir qualquer bloqueio
+    if tem_nivel(current_user, GESTOR):
         await db.delete(bloqueio)
         await db.commit()
         return None

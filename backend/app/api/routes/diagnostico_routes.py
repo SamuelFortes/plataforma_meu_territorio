@@ -57,6 +57,7 @@ from app.schemas.diagnostico_schemas import (
     ErrorDetail,
     UBSSubmitRequest,
 )
+from app.utils.perfis import GESTOR, tem_nivel
 from app.utils.deps import get_current_professional_user, get_current_active_user
 
 
@@ -95,7 +96,7 @@ async def create_ubs(
     db: AsyncSession = Depends(get_db),
     current_user: Usuario = Depends(get_current_professional_user),
 ):
-    is_gestor = (current_user.role or "USER").upper() == "GESTOR"
+    is_gestor = tem_nivel(current_user, GESTOR)
 
     # GESTOR pode criar múltiplas UBS; demais roles só podem ter uma.
     if not is_gestor:

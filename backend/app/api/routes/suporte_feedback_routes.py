@@ -15,13 +15,15 @@ from app.schemas.suporte_feedback_schemas import (
     FeedbackMensagemCreate,
     FeedbackMensagemResponse,
 )
+from app.utils.perfis import GESTOR, eh_recepcionista, tem_nivel
 from app.utils.deps import get_current_user
 
 suporte_feedback_router = APIRouter(tags=["Suporte e Feedback"])
 
 
 def _is_gestor(user: Usuario) -> bool:
-    return (user.role or "USER").upper() == "GESTOR"
+    """Gerente ou acima (administrador) gerencia as mensagens de suporte."""
+    return tem_nivel(user, GESTOR)
 
 
 def _feedback_response(fb: SuporteFeedback) -> SuporteFeedbackResponse:
@@ -96,7 +98,7 @@ async def atualizar_status_feedback(
     db: AsyncSession = Depends(get_db),
 ):
     """Atualiza status PENDENTE/LIDA (mantido para compatibilidade — apenas GESTOR)."""
-    if not _is_gestor(current_user) and current_user.cargo != "Recepcionista":
+    if not _is_gestor(current_user) and not eh_recepcionista(current_user):
         raise HTTPException(status_code=403, detail="Acesso restrito.")
 
     fb = await db.get(SuporteFeedback, feedback_id)

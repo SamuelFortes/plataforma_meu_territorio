@@ -16,13 +16,12 @@ from app.schemas.materiais_schemas import (
     EducationalMaterialOut,
     EducationalMaterialFileOut,
 )
+from app.utils.perfis import GESTOR, PROFISSIONAL, USER, normalizar_role, tem_nivel
 from app.utils.deps import get_current_active_user
 from app.utils.jwt_handler import verify_token
 
 materiais_router = APIRouter(prefix="/materiais", tags=["materiais"])
 
-EDIT_ROLES = {"GESTOR", "PROFISSIONAL", "ADMIN"}
-VIEW_ROLES = {"USER", "PROFISSIONAL", "GESTOR", "ADMIN"}
 
 PUBLICO_ALVO_PROFISSIONAIS = "Profissionais"
 PUBLICO_ALVO_EQUIPE = "Equipe"
@@ -45,22 +44,20 @@ def _sanitize_filename(name: str) -> str:
 
 
 def _ensure_role(current_user: Usuario) -> None:
-    role = (current_user.role or "USER").upper()
-    if role not in EDIT_ROLES:
+    if not tem_nivel(current_user, PROFISSIONAL):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito")
 
 
 def _ensure_view_role(current_user: Usuario) -> None:
-    role = (current_user.role or "USER").upper()
-    if role not in VIEW_ROLES:
+    if not tem_nivel(current_user, USER):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso restrito")
 
 
 def _build_material_view_filter(user_role: str):
-    role = (user_role or "USER").upper()
-    if role in ("GESTOR", "ADMIN"):
+    role = normalizar_role(user_role)
+    if tem_nivel(role, GESTOR):
         return None
-    if role == "PROFISSIONAL":
+    if role == PROFISSIONAL:
         return or_(
             EducationalMaterial.publico_alvo.is_(None),
             EducationalMaterial.publico_alvo == "",
@@ -77,8 +74,8 @@ def _build_material_view_filter(user_role: str):
 
 
 def _can_view_material(material: EducationalMaterial, user_role: str) -> bool:
-    role = (user_role or "USER").upper()
-    if role in ("GESTOR", "ADMIN"):
+    role = normalizar_role(user_role)
+    if tem_nivel(role, GESTOR):
         return True
 
     publico_alvo = (material.publico_alvo or "").strip()
@@ -86,7 +83,7 @@ def _can_view_material(material: EducationalMaterial, user_role: str) -> bool:
         return True
     if publico_alvo == PUBLICO_ALVO_AMBOS:
         return True
-    if role == "PROFISSIONAL":
+    if role == PROFISSIONAL:
         return publico_alvo in {PUBLICO_ALVO_PROFISSIONAIS, PUBLICO_ALVO_EQUIPE}
     return publico_alvo == PUBLICO_ALVO_USUARIOS
 
