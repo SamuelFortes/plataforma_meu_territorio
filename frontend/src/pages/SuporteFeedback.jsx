@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNotifications } from '../components/ui/Notifications';
 import { suporteFeedbackService } from '../services/suporteFeedbackService';
+import { faqDoPerfil } from '../utils/chatbotBusca';
 import {
   QuestionMarkCircleIcon,
   ChatBubbleLeftRightIcon,
@@ -33,31 +34,12 @@ const fmtDateShort = (d) =>
   new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 /* ─── FAQ ─── */
-const faqItems = [
-  {
-    pergunta: 'Como faço para agendar uma consulta?',
-    resposta: 'Acesse a aba "Agendamento" no menu lateral. Escolha o serviço, o profissional disponível e o horário de sua preferência.',
-  },
-  {
-    pergunta: 'Esqueci minha senha. Como recupero?',
-    resposta: 'Na tela de login, clique em "Esqueci minha senha". Você receberá um e-mail com as instruções para redefinição.',
-  },
-  {
-    pergunta: 'Como altero meus dados cadastrais?',
-    resposta: 'Acesse "Configurações" no menu do perfil (canto superior direito) e edite seus dados pessoais.',
-  },
-  {
-    pergunta: 'Quanto tempo leva para meu chamado ser respondido?',
-    resposta: 'Nossa equipe procura responder em até 24 horas em dias úteis. Chamados marcados como urgentes têm prioridade.',
-  },
-  {
-    pergunta: 'Posso reabrir um chamado encerrado?',
-    resposta: 'Sim. Abra o chamado encerrado e clique em "Reabrir chamado". O chat voltará a aceitar mensagens.',
-  },
-];
-
+// Mesma base de perguntas do assistente flutuante (src/data/chatbotFaq.js).
 const FaqAccordion = () => {
   const [open, setOpen] = useState(-1);
+  const faqItems = (() => {
+    try { return faqDoPerfil(JSON.parse(localStorage.getItem('user'))?.role); } catch { return faqDoPerfil(); }
+  })();
   return (
     <div className="space-y-2">
       {faqItems.map((item, i) => (
