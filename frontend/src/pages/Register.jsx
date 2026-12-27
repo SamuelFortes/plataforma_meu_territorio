@@ -13,6 +13,7 @@ const Register = ({ isDark, onToggleTheme }) => {
     password: '',
     confirmPassword: '',
   });
+  const [aceiteTermos, setAceiteTermos] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
@@ -42,6 +43,11 @@ const Register = ({ isDark, onToggleTheme }) => {
       return false;
     }
 
+    if (!aceiteTermos) {
+      setError('Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.');
+      return false;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError('As senhas não coincidem.');
       return false;
@@ -67,6 +73,7 @@ const Register = ({ isDark, onToggleTheme }) => {
         email: formData.email,
         senha: formData.password,
         cpf: formData.cpf,
+        aceite_termos: aceiteTermos,
       });
       notify({ type: 'success', message: 'Cadastro realizado com sucesso. Faça login.' });
       navigate('/login');
@@ -235,6 +242,21 @@ const Register = ({ isDark, onToggleTheme }) => {
               </div>
               <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">Repita exatamente a mesma senha.</p>
             </div>
+
+            <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={aceiteTermos}
+                onChange={(e) => setAceiteTermos(e.target.checked)}
+              />
+              <span>
+                Li e aceito os{' '}
+                <Link to="/termos" target="_blank" className="font-semibold text-cyan-600 underline">Termos de Uso</Link>
+                {' '}e a{' '}
+                <Link to="/privacidade" target="_blank" className="font-semibold text-cyan-600 underline">Política de Privacidade</Link>.
+              </span>
+            </label>
 
             <button
               type="submit"

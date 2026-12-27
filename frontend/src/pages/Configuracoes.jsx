@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { EyeIcon, EyeSlashIcon, KeyIcon, UserCircleIcon } from '@heroicons/react/24/outline';
+import { Link, useNavigate } from 'react-router-dom';
+import { EyeIcon, EyeSlashIcon, KeyIcon, UserCircleIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { useNotifications } from '../components/ui/Notifications';
 import { api } from '../services/api';
 import { validatePassword } from '../utils/validators';
@@ -13,6 +14,49 @@ const Configuracoes = () => {
   const [form, setForm] = useState({ senha_atual: '', nova_senha: '', confirmar_nova_senha: '' });
   const [show, setShow] = useState({ atual: false, nova: false, confirmar: false });
   const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
+  const [exporting, setExporting] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteForm, setDeleteForm] = useState({ confirmacao: '', senha: '' });
+  const [deleting, setDeleting] = useState(false);
+
+  const handleExport = async () => {
+    try {
+      setExporting(true);
+      const data = await api.request('/auth/me/dados', { requiresAuth: true });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'meus-dados-meuterritorio.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      notify({ type: 'error', message: error.message || 'Erro ao exportar seus dados.' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDelete = async (e) => {
+    e.preventDefault();
+    try {
+      setDeleting(true);
+      await api.request('/auth/me/excluir', {
+        method: 'POST',
+        requiresAuth: true,
+        body: { confirmacao: deleteForm.confirmacao, senha: deleteForm.senha || null },
+      });
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      notify({ type: 'success', message: 'Conta excluída. Seus dados pessoais foram removidos.' });
+      navigate('/login', { replace: true });
+    } catch (error) {
+      notify({ type: 'error', message: error.message || 'Erro ao excluir a conta.' });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -188,6 +232,85 @@ const Configuracoes = () => {
             </button>
           </div>
         </form>
+      </div>
+
+      {/* Privacidade e dados (LGPD) */}
+      <div className="bg-white dark:bg-slate-900 shadow-md rounded-lg p-6">
+        <div className="flex items-center gap-3 mb-1">
+          <ShieldCheckIcon className="w-5 h-5 text-gray-400" />
+          <h2 className="text-base font-semibold text-gray-700 dark:text-slate-200">Privacidade e dados</h2>
+        </div>
+        <p className="text-xs text-gray-500 dark:text-slate-400 mb-4">
+          Leia os <Link to="/termos" className="text-blue-600 underline">Termos de Uso</Link> e a{' '}
+          <Link to="/privacidade" className="text-blue-600 underline">Política de Privacidade</Link>.
+        </p>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-100 dark:border-slate-800 pt-4">
+          <div>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">Baixar meus dados</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400">Cópia em JSON dos dados que temos sobre você.</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={exporting}
+            className="rounded-full border border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800 disabled:opacity-60"
+          >
+            {exporting ? 'Gerando...' : 'Baixar'}
+          </button>
+        </div>
+
+        <div className="mt-4 border-t border-gray-100 dark:border-slate-800 pt-4">
+          <p className="text-sm font-medium text-red-700 dark:text-red-400">Excluir minha conta</p>
+          <p className="text-xs text-gray-500 dark:text-slate-400 mb-3">
+            Remove seus dados pessoais e encerra o acesso. Não pode ser desfeito. Se você gerencia uma UBS,
+            transfira a gestão antes.
+          </p>
+          {!deleteOpen ? (
+            <button
+              type="button"
+              onClick={() => setDeleteOpen(true)}
+              className="rounded-full border border-red-600 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-slate-800"
+            >
+              Excluir conta
+            </button>
+          ) : (
+            <form onSubmit={handleDelete} className="space-y-3 rounded-md border border-red-200 dark:border-red-900 p-4">
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-slate-300 mb-1">
+                  Digite <strong>EXCLUIR</strong> para confirmar
+                </label>
+                <input
+                  value={deleteForm.confirmacao}
+                  onChange={(e) => setDeleteForm((p) => ({ ...p, confirmacao: e.target.value }))}
+                  className="block w-full rounded-md border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-gray-900 dark:text-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-gray-700 dark:text-slate-300 mb-1">Sua senha</label>
+                <input
+                  type="password"
+                  value={deleteForm.senha}
+                  onChange={(e) => setDeleteForm((p) => ({ ...p, senha: e.target.value }))}
+                  placeholder="Deixe em branco se só usa Google"
+                  className="block w-full rounded-md border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-gray-900 dark:text-slate-100"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={() => setDeleteOpen(false)} className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={deleting || deleteForm.confirmacao.trim().toUpperCase() !== 'EXCLUIR'}
+                  className="rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-red-700 disabled:opacity-50"
+                >
+                  {deleting ? 'Excluindo...' : 'Excluir definitivamente'}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     </div>
   );

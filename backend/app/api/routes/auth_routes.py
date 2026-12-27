@@ -30,6 +30,7 @@ from app.utils.perfis import (
 )
 from app.utils.deps import get_current_active_user, get_current_gestor_user, get_current_admin_user
 from app.utils.limiter import limiter
+from app.utils.lgpd import registrar_aceite, termos_pendentes
 from slowapi.util import get_remote_address
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,15 @@ class UsuarioCreate(BaseModel):
     email: EmailStr
     senha: str = Field(..., min_length=8, max_length=100)
     cpf: str = Field(..., min_length=11, max_length=14)
+    # LGPD: o cadastro só é aceito com o consentimento explícito
+    aceite_termos: bool
+
+    @field_validator('aceite_termos')
+    @classmethod
+    def validate_aceite(cls, v):
+        if v is not True:
+            raise ValueError('É necessário aceitar os Termos de Uso e a Política de Privacidade')
+        return v
 
     @field_validator('nome')
     @classmethod
@@ -180,6 +190,7 @@ class UsuarioOut(BaseModel):
     is_profissional: bool
     role: str
     cargo: str | None = None
+    termos_pendentes: bool = False
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -188,7 +199,8 @@ async def get_me(
     db: AsyncSession = Depends(get_db),
     current_user: Usuario = Depends(get_current_active_user),
 ):
-    is_prof = tem_nivel(current_user, PROFISSIONAL)
+    role = normalizar_role(current_user.role)
+    is_prof = tem_nivel(role, PROFISSIONAL)
     if not is_prof:
         resultado = await db.execute(
             select(ProfissionalUbs.id)
@@ -205,6 +217,7 @@ async def get_me(
         "is_profissional": is_prof,
         "role": role,
         "cargo": current_user.cargo,
+        "termos_pendentes": termos_pendentes(current_user),
     }
 
 
@@ -355,6 +368,9 @@ async def register_user(
         welcome_email_sent=False,
     )
     db.add(usuario)
+    await db.flush()
+    request.state.audit_user_id = usuario.id
+    await registrar_aceite(db, usuario, get_remote_address(request))
     await db.commit()
     await db.refresh(usuario)
 
@@ -366,6 +382,7 @@ async def register_user(
         is_profissional=False,
         role="USER",
         cargo=None,
+        termos_pendentes=False,
     )
 
 
@@ -547,6 +564,7 @@ async def login_user(request: Request, payload: UsuarioLogin, db: AsyncSession =
         raise HTTPException(status_code=401, detail="Email ou senha incorretos")
     
     await reset_login_attempts(db, usuario)
+    request.state.audit_user_id = usuario.id
     
     role = normalizar_role(usuario.role)
 
@@ -574,6 +592,7 @@ async def login_user(request: Request, payload: UsuarioLogin, db: AsyncSession =
             "is_profissional": is_profissional,
             "role": role,
             "cargo": usuario.cargo,
+            "termos_pendentes": termos_pendentes(usuario),
         }
     }
 
@@ -888,6 +907,7 @@ async def google_login():
 
 @auth_router.get("/google/callback")
 async def google_callback(
+    request: Request,
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
@@ -951,6 +971,7 @@ async def google_callback(
 
     if not usuario.ativo:
         return RedirectResponse(f"{_FRONTEND_URL}/login?error=conta_inativa")
+    request.state.audit_user_id = usuario.id
 
     role = normalizar_role(usuario.role)
     resultado_prof = await db.execute(
@@ -979,6 +1000,7 @@ async def google_callback(
         "is_profissional": is_profissional,
         "role": role,
         "cargo": usuario.cargo,
+        "termos_pendentes": termos_pendentes(usuario),
     }))
 
     return RedirectResponse(
