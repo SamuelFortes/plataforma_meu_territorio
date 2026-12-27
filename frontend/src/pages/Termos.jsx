@@ -10,7 +10,7 @@ const Termos = () => (
     <H2>1. Sobre a plataforma</H2>
     <p>
       O MeuTerritório é uma plataforma de apoio ao diagnóstico situacional e à gestão de Unidades Básicas de
-      Saúde (UBS). É um projeto acadêmico em desenvolvimento, sob responsabilidade de {LGPD_CONFIG.controlador}. Ao criar uma conta ou continuar usando o sistema,
+      Saúde (UBS). É um projeto acadêmico em desenvolvimento, tendo como responsável legal {LGPD_CONFIG.controlador}. Ao criar uma conta ou continuar usando o sistema,
       você declara ter lido e concordado com estes Termos e com a <Link to="/privacidade" className="text-cyan-600 underline">Política de Privacidade</Link>.
     </p>
 
@@ -30,7 +30,8 @@ const Termos = () => (
     <H2>4. Dados de saúde</H2>
     <p>
       Não registre em campos livres (observações, mensagens) dados de saúde além do estritamente necessário
-      para a finalidade da funcionalidade. Dados de saúde são dados pessoais sensíveis.
+      para a finalidade da funcionalidade. Dados de saúde, inclusive os de agendamento, são dados pessoais
+      sensíveis.
     </p>
 
     <H2>5. Disponibilidade</H2>

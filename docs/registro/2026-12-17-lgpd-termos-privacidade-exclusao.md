@@ -43,23 +43,16 @@ Funcionalidade nunca implementada.
 
 ## Definições dos orientadores (dezembro/2026)
 
-- Controlador e encarregado: Prof. Dr. Fernando Lopes e Silva Júnior (fernando.lopes@ufdpar.edu.br).
+- Responsável legal, controlador e encarregado: Prof. Dr. Fernando Lopes e Silva Júnior (fernando.lopes@ufdpar.edu.br).
 - Modelo de referência: Política de Proteção de Dados da UFDPar (Resolução CONSUNI nº 100/2024).
 - CPF mantido como está.
-- Agendamentos (datas, especialidade) não são considerados sensíveis pela equipe.
-- Hospedagem no Render por enquanto. **Deve sair do Render antes de qualquer interação com dados das UBS.**
+- Dados de agendamento (data, especialidade, observações) são tratados como **dados sensíveis** (art. 11, II, "f").
 - Menores de idade e Comitê de Ética: fora do escopo por enquanto (não perguntado).
 - Sem convênio com prefeitura/UBS até o momento.
 
 ## Pendências
 
-- **Reconfirmar o controlador:** o art. 3º, XI, da Resolução 100/2024 diz que o controlador, no contexto
-  daquela política, é a UFDPar, e não uma pessoa. O texto publicado segue a definição do orientador.
-- **Reconfirmar dados sensíveis:** pelo art. 5º, II, da LGPD (e art. 3º, II, da resolução), dado referente à
-  saúde é sensível; especialidade e observações de atendimento podem se enquadrar. A política inclui a
-  ressalva do art. 11, II, "f".
 - Avaliar o Relatório de Impacto (RIPD), art. 39 da resolução.
-- Avaliar o art. 36 da resolução (transferência internacional só para países com proteção adequada).
 - Confirmar que o envio de e-mail em produção é mesmo o Brevo (a política diz que sim).
 - Revisão dos textos pelos orientadores antes do deploy.
 - Rodar `alembic upgrade head` no deploy.

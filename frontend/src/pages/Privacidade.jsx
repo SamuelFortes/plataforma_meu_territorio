@@ -7,10 +7,10 @@ const Privacidade = () => (
   <LegalLayout titulo="Política de Privacidade">
     <p className="text-xs text-gray-500">Versão {TERMOS_VERSAO} — atualizada em {TEXTOS_ATUALIZADOS_EM}</p>
 
-    <H2>1. Quem somos (controlador)</H2>
+    <H2>1. Quem somos (responsável e controlador)</H2>
     <p>
-      O MeuTerritório é um projeto acadêmico em desenvolvimento. O controlador dos dados é
-      {' '}{LGPD_CONFIG.controlador}, orientador do projeto. Encarregado pelo tratamento de dados (DPO):
+      O MeuTerritório é um projeto acadêmico em desenvolvimento. O responsável legal pela plataforma e
+      controlador dos dados é {LGPD_CONFIG.controlador}, orientador do projeto. Encarregado pelo tratamento de dados (DPO):
       {' '}{LGPD_CONFIG.encarregadoNome}, {LGPD_CONFIG.encarregadoEmail}. De modo complementar, observamos a{' '}
       <a href={LGPD_CONFIG.politicaUfdparUrl} target="_blank" rel="noreferrer" className="text-cyan-600 underline">
         Política de Proteção de Dados Pessoais da UFDPar
@@ -23,7 +23,8 @@ const Privacidade = () => (
       <li><strong>Cadastro:</strong> nome, e-mail, CPF (quando informado) e senha (armazenada apenas como hash).</li>
       <li><strong>Login com Google:</strong> nome e e-mail da sua conta Google.</li>
       <li><strong>Perfil profissional:</strong> cargo e registro profissional.</li>
-      <li><strong>Uso da plataforma:</strong> agendamentos (data, especialidade, situação e observações), mensagens de suporte e informações registradas por você.</li>
+      <li><strong>Agendamentos (dados pessoais sensíveis):</strong> data, especialidade, situação e observações do atendimento.</li>
+      <li><strong>Uso da plataforma:</strong> mensagens de suporte e demais informações registradas por você.</li>
       <li><strong>Segurança e auditoria:</strong> data e hora, endereço IP, navegador e a operação realizada.</li>
       <li><strong>Consentimento:</strong> versão e data em que você aceitou estes textos.</li>
     </ul>
@@ -34,15 +35,15 @@ const Privacidade = () => (
 
     <H2>3. Para que usamos (finalidades e bases legais)</H2>
     <ul className="list-disc pl-6 space-y-1">
-      <li>Criar e manter sua conta, autenticar o acesso e prestar os serviços, inclusive agendamentos — execução de contrato ou de procedimentos preliminares (art. 7º, V).</li>
+      <li>Criar e manter sua conta, autenticar o acesso e prestar os serviços — execução de contrato ou de procedimentos preliminares (art. 7º, V).</li>
       <li>Validar perfis profissionais — execução de contrato e legítimo interesse (art. 7º, V e IX).</li>
       <li>Segurança, prevenção a fraudes e registro de operações — legítimo interesse (art. 7º, IX) e cumprimento de obrigação legal (art. 7º, II).</li>
       <li>Registrar seu aceite — exercício regular de direitos (art. 7º, VI).</li>
     </ul>
     <p>
-      Caso algum registro revele informação sobre a sua saúde, ele é tratado com os cuidados de dado pessoal
-      sensível, para a tutela da saúde em procedimentos realizados por profissionais e serviços de saúde
-      (art. 11, II, "f").
+      <strong>Dados sensíveis:</strong> os dados de agendamento dizem respeito à sua saúde e são tratados como
+      dados pessoais sensíveis, para a tutela da saúde em procedimentos realizados por profissionais de saúde e
+      serviços de saúde (art. 11, II, "f"). O acesso a eles é restrito ao que as funcionalidades exigem.
     </p>
 
     <H2>4. Com quem compartilhamos</H2>
