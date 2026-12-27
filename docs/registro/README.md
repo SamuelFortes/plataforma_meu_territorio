@@ -20,6 +20,7 @@ Status possíveis: `aberto`, `em andamento`, `resolvido`, `descartado`.
 
 | Data | Tipo | Assunto | Status |
 |---|---|---|---|
+| 2026-12-27 | feature | [Rastreabilidade: logs de auditoria](2026-12-27-logs-auditoria.md) | em andamento |
 | 2026-12-19 | feature | [Hierarquia de perfis: Administrador > Gerente > Profissional > Paciente](2026-12-19-hierarquia-perfis.md) | em andamento |
 | 2026-12-18 | feature | [Assistente de suporte (chatbot) com respostas prontas](2026-12-18-chatbot-suporte.md) | em andamento |
 | 2026-12-17 | feature | [LGPD: termos, consentimento, privacidade e exclusão de conta](2026-12-17-lgpd-termos-privacidade-exclusao.md) | em andamento |

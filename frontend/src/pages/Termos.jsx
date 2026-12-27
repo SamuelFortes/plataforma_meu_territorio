@@ -2,7 +2,7 @@ import LegalLayout, { H2 } from '../components/legal/LegalLayout';
 import { Link } from 'react-router-dom';
 import { LGPD_CONFIG, TERMOS_VERSAO, TEXTOS_ATUALIZADOS_EM } from '../utils/lgpd';
 
-// RASCUNHO: revisar com o jurídico/orientador antes de publicar.
+// Baseado na Política de Proteção de Dados da UFDPar (Resolução CONSUNI nº 100/2024).
 const Termos = () => (
   <LegalLayout titulo="Termos de Uso">
     <p className="text-xs text-gray-500">Versão {TERMOS_VERSAO} — atualizada em {TEXTOS_ATUALIZADOS_EM}</p>
@@ -10,7 +10,7 @@ const Termos = () => (
     <H2>1. Sobre a plataforma</H2>
     <p>
       O MeuTerritório é uma plataforma de apoio ao diagnóstico situacional e à gestão de Unidades Básicas de
-      Saúde (UBS), operada por {LGPD_CONFIG.controlador}. Ao criar uma conta ou continuar usando o sistema,
+      Saúde (UBS). É um projeto acadêmico em desenvolvimento, sob responsabilidade de {LGPD_CONFIG.controlador}. Ao criar uma conta ou continuar usando o sistema,
       você declara ter lido e concordado com estes Termos e com a <Link to="/privacidade" className="text-cyan-600 underline">Política de Privacidade</Link>.
     </p>
 
@@ -50,7 +50,16 @@ const Termos = () => (
       Estes Termos podem ser atualizados. Quando isso acontecer, pediremos um novo aceite no seu próximo acesso.
     </p>
 
-    <H2>8. Contato</H2>
+    <H2>8. Legislação e normas aplicáveis</H2>
+    <p>
+      Aplicam-se a legislação brasileira, em especial a Lei nº 13.709/2018 (LGPD) e o Marco Civil da Internet
+      (Lei nº 12.965/2014), e, de modo complementar, a{' '}
+      <a href={LGPD_CONFIG.politicaUfdparUrl} target="_blank" rel="noreferrer" className="text-cyan-600 underline">
+        Política de Proteção de Dados Pessoais da UFDPar
+      </a>.
+    </p>
+
+    <H2>9. Contato</H2>
     <p>{LGPD_CONFIG.encarregadoNome} — {LGPD_CONFIG.encarregadoEmail}</p>
   </LegalLayout>
 );

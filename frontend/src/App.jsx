@@ -23,6 +23,7 @@ import GerenciarUbs from './pages/GerenciarUbs';
 import AdminPanel from './pages/AdminPanel';
 import AuthCallback from './pages/AuthCallback';
 import Termos from './pages/Termos';
+import LogsAuditoria from './pages/LogsAuditoria';
 import Privacidade from './pages/Privacidade';
 import AceiteTermos from './pages/AceiteTermos';
 import NavBar from './components/NavBar';
@@ -268,6 +269,12 @@ function App() {
               <Route path="/admin" element={
                 <ProtectedRoute minRole={ADMIN}>
                   <AdminPanel />
+                </ProtectedRoute>
+              } />
+
+              <Route path="/logs-auditoria" element={
+                <ProtectedRoute minRole={ADMIN}>
+                  <LogsAuditoria />
                 </ProtectedRoute>
               } />
             </Routes>

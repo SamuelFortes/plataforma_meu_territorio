@@ -13,7 +13,7 @@ from app.api.routes.auth_routes import hash_password, verify_password
 from app.database import get_db
 from app.models.agendamento_models import Agendamento
 from app.models.auth_models import (
-    Consentimento, LoginAttempt, ProfessionalRequest, ProfissionalUbs, Usuario,
+    AuditLog, Consentimento, LoginAttempt, ProfessionalRequest, ProfissionalUbs, Usuario,
 )
 from app.models.diagnostico_models import UBS
 from app.models.gestao_equipes_models import AgenteSaude
@@ -94,6 +94,10 @@ async def exportar_meus_dados(
         .order_by(LoginAttempt.created_at.desc()).limit(100)
     )).scalars().all()
 
+    atividades = (await db.execute(
+        select(AuditLog).where(AuditLog.usuario_id == uid).order_by(AuditLog.id.desc()).limit(200)
+    )).scalars().all()
+
     return {
         "gerado_em": datetime.now(timezone.utc).isoformat(),
         "perfil": {
@@ -122,6 +126,9 @@ async def exportar_meus_dados(
         "suporte_feedback": [
             {"assunto": f.assunto, "mensagem": f.mensagem, "data": _iso(f.created_at)}
             for f in feedbacks
+        ],
+        "registros_de_atividade": [
+            {"data": _iso(a.created_at), "acao": a.acao, "ip": a.ip_address} for a in atividades
         ],
         "ultimos_acessos": [
             {"data": _iso(l.created_at), "ip": l.ip_address, "sucesso": l.sucesso}

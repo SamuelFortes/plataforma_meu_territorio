@@ -40,6 +40,12 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
+
+def _mascarar(email: str) -> str:
+    """Evita gravar o e-mail completo nos logs de aplicação (LGPD)."""
+    nome, _, dominio = str(email).partition("@")
+    return f"{nome[:2]}***@{dominio}"
+
 RESEND_API_URL = "https://api.resend.com/emails"
 BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
 
@@ -103,10 +109,10 @@ async def _send_via_brevo(to: str, subject: str, html: str) -> bool:
         if resp.status_code >= 400:
             logger.error("Falha ao enviar e-mail via Brevo (%s): %s", resp.status_code, resp.text)
             return False
-        logger.info("E-mail (Brevo) enviado para %s (assunto: %s)", to, subject)
+        logger.info("E-mail (Brevo) enviado para %s (assunto: %s)", _mascarar(to), subject)
         return True
     except Exception as exc:
-        logger.error("Erro ao enviar e-mail via Brevo para %s: %s", to, exc)
+        logger.error("Erro ao enviar e-mail via Brevo para %s: %s", _mascarar(to), exc)
         return False
 
 
@@ -120,10 +126,10 @@ async def _send_email(to: str, subject: str, html: str) -> bool:
     if SMTP_HOST and SMTP_USER and SMTP_PASSWORD:
         try:
             await asyncio.to_thread(_send_via_smtp_sync, to, subject, html)
-            logger.info("E-mail (SMTP) enviado para %s (assunto: %s)", to, subject)
+            logger.info("E-mail (SMTP) enviado para %s (assunto: %s)", _mascarar(to), subject)
             return True
         except Exception as exc:
-            logger.error("Erro ao enviar e-mail via SMTP para %s: %s", to, exc)
+            logger.error("Erro ao enviar e-mail via SMTP para %s: %s", _mascarar(to), exc)
             return False
 
     # 3. Resend (API HTTP)
@@ -141,17 +147,17 @@ async def _send_email(to: str, subject: str, html: str) -> bool:
             if resp.status_code >= 400:
                 logger.error("Falha ao enviar e-mail via Resend (%s): %s", resp.status_code, resp.text)
                 return False
-            logger.info("E-mail (Resend) enviado para %s (assunto: %s)", to, subject)
+            logger.info("E-mail (Resend) enviado para %s (assunto: %s)", _mascarar(to), subject)
             return True
         except Exception as exc:
-            logger.error("Erro ao enviar e-mail via Resend para %s: %s", to, exc)
+            logger.error("Erro ao enviar e-mail via Resend para %s: %s", _mascarar(to), exc)
             return False
 
     # 4. Fallback: sem transporte configurado — apenas loga
     logger.warning(
         "Nenhum transporte de e-mail configurado (SMTP_* ou EMAIL_API_KEY) — "
         "e-mail NÃO enviado. Destinatário: %s | Assunto: %s\nConteúdo:\n%s",
-        to, subject, html,
+        _mascarar(to), subject, html,
     )
     return False
 

@@ -4,7 +4,7 @@
 - **Tipo:** feature
 - **Status:** em andamento
 - **Responsável:** Jeovando Júnior
-- **PR / commits:** branch `feat/lgpd-termos-privacidade-exclusao` (link do PR após abrir)
+- **PR / commits:** branch `feat/lgpd-e-logs-auditoria` (link do PR após abrir)
 
 ## Problema
 
@@ -41,15 +41,27 @@ Funcionalidade nunca implementada.
 - `tests/test_agendamento.py` (3) e `tests/test_materiais_cronograma.py` (1) já falhavam na master
   antes desta mudança; não têm relação com ela.
 
+## Definições dos orientadores (dezembro/2026)
+
+- Controlador e encarregado: Prof. Dr. Fernando Lopes e Silva Júnior (fernando.lopes@ufdpar.edu.br).
+- Modelo de referência: Política de Proteção de Dados da UFDPar (Resolução CONSUNI nº 100/2024).
+- CPF mantido como está.
+- Agendamentos (datas, especialidade) não são considerados sensíveis pela equipe.
+- Hospedagem no Render por enquanto. **Deve sair do Render antes de qualquer interação com dados das UBS.**
+- Menores de idade e Comitê de Ética: fora do escopo por enquanto (não perguntado).
+- Sem convênio com prefeitura/UBS até o momento.
+
 ## Pendências
 
-- Preencher `LGPD_CONFIG` (controlador, encarregado/DPO, e-mail) em `frontend/src/utils/lgpd.js` e
-  os trechos `[CONFIRMAR]` de `Privacidade.jsx` (bases legais, retenção, provedor de e-mail).
-- Revisão jurídica dos textos antes de publicar.
+- **Reconfirmar o controlador:** o art. 3º, XI, da Resolução 100/2024 diz que o controlador, no contexto
+  daquela política, é a UFDPar, e não uma pessoa. O texto publicado segue a definição do orientador.
+- **Reconfirmar dados sensíveis:** pelo art. 5º, II, da LGPD (e art. 3º, II, da resolução), dado referente à
+  saúde é sensível; especialidade e observações de atendimento podem se enquadrar. A política inclui a
+  ressalva do art. 11, II, "f".
+- Avaliar o Relatório de Impacto (RIPD), art. 39 da resolução.
+- Avaliar o art. 36 da resolução (transferência internacional só para países com proteção adequada).
+- Confirmar que o envio de e-mail em produção é mesmo o Brevo (a política diz que sim).
+- Revisão dos textos pelos orientadores antes do deploy.
 - Rodar `alembic upgrade head` no deploy.
-- Decidir retenção de `login_attempts` (e-mail e IP): hoje são mantidos após a exclusão, apoiados no
-  Marco Civil (6 meses). Agendamentos (inclusive o campo livre `observacoes`) também são mantidos,
-  anonimizados pelo vínculo.
-- Sessões já abertas antes do deploy não têm `termos_pendentes` no navegador; o aceite é pedido no
-  próximo login.
-- Mensagens que o usuário escreveu em chats de outras pessoas permanecem, sem identificação.
+- Sessões já abertas antes do deploy só veem o aceite no próximo login.
+- Mensagens escritas em chats de outras pessoas permanecem, sem identificação.

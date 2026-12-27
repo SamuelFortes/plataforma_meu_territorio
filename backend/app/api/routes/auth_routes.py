@@ -199,7 +199,8 @@ async def get_me(
     db: AsyncSession = Depends(get_db),
     current_user: Usuario = Depends(get_current_active_user),
 ):
-    is_prof = tem_nivel(current_user, PROFISSIONAL)
+    role = normalizar_role(current_user.role)
+    is_prof = tem_nivel(role, PROFISSIONAL)
     if not is_prof:
         resultado = await db.execute(
             select(ProfissionalUbs.id)
@@ -368,6 +369,7 @@ async def register_user(
     )
     db.add(usuario)
     await db.flush()
+    request.state.audit_user_id = usuario.id
     await registrar_aceite(db, usuario, get_remote_address(request))
     await db.commit()
     await db.refresh(usuario)
@@ -562,6 +564,7 @@ async def login_user(request: Request, payload: UsuarioLogin, db: AsyncSession =
         raise HTTPException(status_code=401, detail="Email ou senha incorretos")
     
     await reset_login_attempts(db, usuario)
+    request.state.audit_user_id = usuario.id
     
     role = normalizar_role(usuario.role)
 
@@ -904,6 +907,7 @@ async def google_login():
 
 @auth_router.get("/google/callback")
 async def google_callback(
+    request: Request,
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
@@ -967,6 +971,7 @@ async def google_callback(
 
     if not usuario.ativo:
         return RedirectResponse(f"{_FRONTEND_URL}/login?error=conta_inativa")
+    request.state.audit_user_id = usuario.id
 
     role = normalizar_role(usuario.role)
     resultado_prof = await db.execute(

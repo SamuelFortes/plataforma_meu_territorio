@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useNotifications } from '../components/ui/Notifications';
 import { api } from '../services/api';
 import { ADMIN, GESTOR, PROFISSIONAL, ROTULOS, USER } from '../utils/perfis';
@@ -136,6 +137,9 @@ const AdminPanel = () => {
         <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
           Gerencie os níveis de acesso de todos os usuários da plataforma.
         </p>
+        <Link to="/logs-auditoria" className="mt-2 inline-block text-sm font-semibold text-cyan-600 hover:text-cyan-500">
+          Ver logs de auditoria →
+        </Link>
       </div>
 
       <div className="mb-4">

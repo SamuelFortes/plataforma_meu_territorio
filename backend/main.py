@@ -16,6 +16,7 @@ import os
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, PlainTextResponse, JSONResponse
 from app.utils.limiter import limiter
+from app.utils.audit import audit_middleware, limpar_com_sessao_propria
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -45,6 +46,13 @@ async def _keep_alive_loop():
                 logger.warning("Keep-alive falhou: %s", exc)
 
 
+async def _limpeza_de_logs_loop(app):
+    """Aplica a retenção dos logs na subida e depois uma vez por dia."""
+    while True:
+        await limpar_com_sessao_propria(app)
+        await asyncio.sleep(24 * 60 * 60)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     #Startup
@@ -52,11 +60,13 @@ async def lifespan(app: FastAPI):
     logger.info("DATABASE_URL driver: %s", os.getenv("DATABASE_URL", "NOT SET")[:30] + "...")
     logger.info("Python %s | Platform %s", sys.version, sys.platform)
     keep_alive_task = asyncio.create_task(_keep_alive_loop())
+    limpeza_task = asyncio.create_task(_limpeza_de_logs_loop(app))
     logger.info("Startup completo — pronto para receber requisições")
     yield
 
     #Shutdown
     keep_alive_task.cancel()
+    limpeza_task.cancel()
     try:
         logger.info("Encerrando engine do banco de dados...")
         await engine.dispose()
@@ -107,6 +117,9 @@ for _origin in os.getenv("EXTRA_CORS_ORIGINS", "").split(","):
 
 logger.info("CORS liberado para: %s", _CORS_ORIGINS)
 
+# Rastreabilidade: registrado antes do CORS para que o CORS envolva as respostas
+app.middleware("http")(audit_middleware)
+
 # Permite o front-end chamar a API do backend
 # IMPORTANTE: o CORS precisa ser configurado ANTES das rotas.
 app.add_middleware(
@@ -123,6 +136,7 @@ import traceback
 _routers_to_load = [
     ("app.api.routes.auth_routes", ["auth_router", "cargos_router"]),
     ("app.api.routes.lgpd_routes", ["lgpd_router"]),
+    ("app.api.routes.audit_routes", ["audit_router"]),
     ("app.api.routes.diagnostico_routes", ["diagnostico_router"]),
     ("app.api.routes.agendamento_routes", ["agendamento_router"]),
     ("app.api.routes.materiais_routes", ["materiais_router"]),
